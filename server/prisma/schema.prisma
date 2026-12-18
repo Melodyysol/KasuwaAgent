@@ -1,0 +1,151 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum PaymentStatus {
+  PAID
+  CREDIT
+}
+
+enum StockMovementType {
+  SALE
+  RESTOCK
+  ADJUSTMENT
+}
+
+enum QuotationStatus {
+  PENDING
+  APPROVED
+  EXPIRED
+  REJECTED
+}
+
+model Product {
+  id            Int             @id @default(autoincrement())
+  name          String          @unique
+  aliases       String          // JSON array of English, Pidgin, and Yoruba aliases
+  unit          String
+  priceNaira    Int
+  stockQty      Int
+  lowStockLimit Int             @default(5)
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+
+  orderItems     OrderItem[]
+  stockMovements StockMovement[]
+  quotationItems QuotationItem[]
+
+  @@index([name])
+  @@index([stockQty])
+}
+
+model Customer {
+  id        Int      @id @default(autoincrement())
+  name      String
+  phone     String?
+  createdAt DateTime @default(now())
+
+  orders Order[]
+
+  @@index([name])
+}
+
+model Order {
+  id             Int           @id @default(autoincrement())
+  customerId     Int
+  totalAmount    Int
+  paymentStatus  PaymentStatus
+  idempotencyKey String?       @unique
+  quotationId    String?       @unique
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  customer  Customer   @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  items     OrderItem[]
+  quotation Quotation? @relation(fields: [quotationId], references: [id], onDelete: SetNull)
+
+  @@index([customerId])
+  @@index([paymentStatus])
+  @@index([createdAt])
+}
+
+model OrderItem {
+  id        Int @id @default(autoincrement())
+  orderId   Int
+  productId Int
+  quantity  Int
+  unitPrice Int
+  subtotal  Int
+
+  order   Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@index([orderId])
+  @@index([productId])
+}
+
+model Quotation {
+  id                 String          @id @default(cuid())
+  customerName       String?
+  customerMessage    String?
+  grandTotal         Int
+  availabilityStatus String          // AVAILABLE, PARTIAL, UNAVAILABLE
+  status             QuotationStatus @default(PENDING)
+  source             String          @default("AI") // AI or MANUAL
+  suggestedReply     String?
+  createdAt          DateTime        @default(now())
+  expiresAt          DateTime
+  updatedAt          DateTime        @updatedAt
+
+  items QuotationItem[]
+  order Order?
+
+  @@index([status])
+  @@index([createdAt])
+}
+
+model QuotationItem {
+  id                 Int    @id @default(autoincrement())
+  quotationId        String
+  productId          Int
+  quantity           Int
+  unitPrice          Int
+  subtotal           Int
+  availabilityStatus String // IN_STOCK, LOW_STOCK, INSUFFICIENT_STOCK, OUT_OF_STOCK
+
+  quotation Quotation @relation(fields: [quotationId], references: [id], onDelete: Cascade)
+  product   Product   @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@index([quotationId])
+  @@index([productId])
+}
+
+model AgentLog {
+  id              Int      @id @default(autoincrement())
+  customerMessage String
+  toolsUsed       String   // JSON array of tool call logs
+  agentReply      String
+  createdAt       DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+model StockMovement {
+  id        Int               @id @default(autoincrement())
+  productId Int
+  type      StockMovementType
+  quantity  Int               // Positive for restock/positive adjustment, negative for sale/negative adjustment
+  note      String
+  createdAt DateTime          @default(now())
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@index([productId])
+  @@index([type])
+  @@index([createdAt])
+}
