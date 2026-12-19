@@ -60,6 +60,14 @@ export function InventorySection({
   const [newLowLimit, setNewLowLimit] = useState('5');
   const [newAliases, setNewAliases] = useState('');
 
+  // Price Conflict Dialog State
+  const [priceConflict, setPriceConflict] = useState<{
+    productId: number;
+    existingProductName: string;
+    existingPrice: number;
+    proposedPrice: number;
+  } | null>(null);
+
   // Restock Modal State
   const [restockTarget, setRestockTarget] = useState<Product | null>(null);
   const [restockQty, setRestockQty] = useState('5');
@@ -112,6 +120,37 @@ export function InventorySection({
     setPriceInput(String(p.priceNaira));
   };
 
+  const handleUpdatePriceFromConflict = async () => {
+    if (!priceConflict) return;
+    setBusy(true);
+    try {
+      await onUpdatePrice(priceConflict.productId, priceConflict.proposedPrice);
+      setPriceConflict(null);
+      setShowAddModal(false);
+      setNewName('');
+      setNewUnit('');
+      setNewPrice('');
+      setNewStock('');
+      setNewLowLimit('5');
+      setNewAliases('');
+    } catch (err) {
+      console.error('Failed to update price:', err);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleCancelFromConflict = () => {
+    setPriceConflict(null);
+    setShowAddModal(false);
+    setNewName('');
+    setNewUnit('');
+    setNewPrice('');
+    setNewStock('');
+    setNewLowLimit('5');
+    setNewAliases('');
+  };
+
   const handleCreateSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setBusy(true);
@@ -134,6 +173,27 @@ export function InventorySection({
       setNewStock('');
       setNewLowLimit('5');
       setNewAliases('');
+    } catch (err) {
+      // Handle specific conflict errors from the enhanced backend logic
+      if (err instanceof Error && 'details' in err) {
+        const details = (err as any).details;
+        if (details?.action === 'USE_EXISTING') {
+          // Product exists with same price - show info message
+          // The error message will be shown by the parent component
+          console.log('Product already exists with same price');
+        } else if (details?.action === 'PRICE_CONFLICT') {
+          // Product exists with different price - show price conflict dialog
+          setPriceConflict({
+            productId: details.productId,
+            existingProductName: details.existingProductName,
+            existingPrice: details.existingPrice,
+            proposedPrice: details.proposedPrice,
+          });
+          return; // Don't close the modal yet
+        }
+      }
+      // Re-throw to let parent handle error display
+      throw err;
     } finally {
       setBusy(false);
     }
@@ -847,6 +907,51 @@ export function InventorySection({
         onConfirm={() => void executeEditUpdate()}
         onCancel={() => setConfirmEditOpen(false)}
       />
+
+      {/* Price Conflict Dialog */}
+      {priceConflict && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
+          <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-5 shadow-xl">
+            <div className="flex items-center justify-between">
+              <h3 className="text-base font-bold text-slate-900">
+                Product Already Exists
+              </h3>
+            </div>
+            <p className="mt-2 text-sm text-slate-600">
+              A product named "<strong>{priceConflict.existingProductName}</strong>" already exists but with a different price.
+            </p>
+            
+            <div className="mt-4 space-y-3 rounded-xl bg-slate-50 p-4">
+              <div className="flex justify-between">
+                <span className="text-sm text-slate-600">Existing Price:</span>
+                <span className="font-bold text-slate-900">₦{priceConflict.existingPrice.toLocaleString('en-NG')}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-sm text-slate-600">Proposed Price:</span>
+                <span className="font-bold text-slate-900">₦{priceConflict.proposedPrice.toLocaleString('en-NG')}</span>
+              </div>
+            </div>
+            
+            <div className="mt-4 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={handleCancelFromConflict}
+                className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => void handleUpdatePriceFromConflict()}
+                disabled={busy}
+                className="rounded-xl bg-emerald-700 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-800 disabled:opacity-50"
+              >
+                {busy ? 'Updating...' : 'Update Price'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

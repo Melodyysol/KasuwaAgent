@@ -133,6 +133,18 @@ export function BusinessInsights({ summary, onGoToInventory }: BusinessInsightsP
               Live feed of approved orders, stock movements, and AI assistant interactions
             </p>
           </div>
+          <button
+            type="button"
+            onClick={() => {
+              const startDate = new Date();
+              startDate.setDate(startDate.getDate() - 30);
+              const endDate = new Date();
+              window.open(`/api/export/sales-report.csv?startDate=${startDate.toISOString().split('T')[0]}&endDate=${endDate.toISOString().split('T')[0]}`, '_blank');
+            }}
+            className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 transition-colors"
+          >
+            Export CSV
+          </button>
         </div>
 
         {summary.recentActivity.length === 0 ? (

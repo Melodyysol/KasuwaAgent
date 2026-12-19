@@ -163,4 +163,14 @@ export const api = {
     }),
 
   getAgentLogs: () => request<{ logs: AgentLog[] }>('/agent-logs'),
+  
+  exportSalesReport: (startDate?: string, endDate?: string) => {
+    const params = new URLSearchParams();
+    if (startDate) params.set('startDate', startDate);
+    if (endDate) params.set('endDate', endDate);
+    const queryString = params.toString() ? `?${params.toString()}` : '';
+    return fetch(`${API_BASE}/export/sales-report.csv${queryString}`, {
+      method: 'GET',
+    });
+  },
 };

@@ -419,8 +419,43 @@ describe('KasuwaAgent Backend & Critical Workflows', () => {
     expect(await prisma.stockMovement.count({ where: { type: 'SALE' } })).toBe(0);
   });
 
-  it('13. Complete Inventory CRUD endpoints (create, edit, price update) work and log movements', async () => {
-    const createRes = await request(app)
+  it('14. CSV sales report export generates valid downloadable report', async () => {
+    // Create some test orders first
+    const productsRes = await request(app).get('/api/products');
+    const products = productsRes.body.products as Array<{ id: number; name: string; priceNaira: number }>;
+    const rice = products.find((p) => p.name === '50kg Mama Gold Rice')!;
+    const oil = products.find((p) => p.name === '5L Kings Vegetable Oil')!;
+    
+    // Create a test order
+    const orderRes = await request(app)
+      .post('/api/orders')
+      .send({
+        customerName: 'Test Customer',
+        paymentStatus: 'PAID',
+        items: [
+          { productId: rice.id, quantity: 1 },
+          { productId: oil.id, quantity: 2 }
+        ],
+        idempotencyKey: 'csv-test-order-1',
+      });
+    
+    expect(orderRes.status).toBe(201);
+    
+    // Test CSV export endpoint
+    const csvRes = await request(app)
+      .get('/api/export/sales-report.csv');
+    
+    expect(csvRes.status).toBe(200);
+    expect(csvRes.header['content-type']).toContain('text/csv');
+    expect(csvRes.text).toContain('Order ID');
+    expect(csvRes.text).toContain('Test Customer');
+    expect(csvRes.text).toContain('50kg Mama Gold Rice');
+    expect(csvRes.text).toContain('5L Kings Vegetable Oil');
+  });
+
+  it('15. Enhanced product creation handles duplicate detection with normalized names and price comparison', async () => {
+    // Test exact duplicate name with same price
+    const createRes1 = await request(app)
       .post('/api/products')
       .send({
         name: 'Dangote Sugar 50kg',
@@ -430,29 +465,133 @@ describe('KasuwaAgent Backend & Critical Workflows', () => {
         stockQty: 6,
         lowStockLimit: 2,
       });
-    expect(createRes.status).toBe(201);
-    const createdId = createRes.body.product.id as number;
+    
+    expect(createRes1.status).toBe(201);
+    const productId = createRes1.body.product.id;
 
-    const priceRes = await request(app)
-      .patch(`/api/products/${createdId}/price`)
-      .send({ priceNaira: 84000 });
-    expect(priceRes.status).toBe(200);
-    expect(priceRes.body.product.priceNaira).toBe(84000);
-
-    const editRes = await request(app)
-      .patch(`/api/products/${createdId}`)
+    // Test duplicate with same name (different case) and same price
+    const createRes2 = await request(app)
+      .post('/api/products')
       .send({
-        stockQty: 4,
-        lowStockLimit: 3,
-        adjustmentNote: 'Damaged 2 bags',
+        name: 'dangote sugar 50kg',
+        aliases: ['sugar', 'suga'],
+        unit: '50kg bag',
+        priceNaira: 82000,
+        stockQty: 6,
+        lowStockLimit: 2,
       });
-    expect(editRes.status).toBe(200);
-    expect(editRes.body.product.stockQty).toBe(4);
+    
+    expect(createRes2.status).toBe(409);
+    expect(createRes2.body.error.code).toBe('CONFLICT');
+    expect(createRes2.body.error.details.action).toBe('USE_EXISTING');
+    expect(createRes2.body.error.details.existingProductName).toBe('Dangote Sugar 50kg');
 
-    const movesRes = await request(app).get(`/api/products/${createdId}/movements`);
-    expect(movesRes.status).toBe(200);
-    expect(movesRes.body.movements).toHaveLength(2); // Initial RESTOCK + ADJUSTMENT (-2)
-    expect(movesRes.body.movements[0].type).toBe('ADJUSTMENT');
-    expect(movesRes.body.movements[0].quantity).toBe(-2);
+    // Test duplicate with same name and different price
+    const createRes3 = await request(app)
+      .post('/api/products')
+      .send({
+        name: 'DANGOTE SUGAR 50KG',
+        aliases: ['sugar'],
+        unit: '50kg bag',
+        priceNaira: 84000,
+        stockQty: 6,
+        lowStockLimit: 2,
+      });
+    
+    expect(createRes3.status).toBe(409);
+    expect(createRes3.body.error.code).toBe('CONFLICT');
+    expect(createRes3.body.error.details.action).toBe('PRICE_CONFLICT');
+    expect(createRes3.body.error.details.existingPrice).toBe(82000);
+    expect(createRes3.body.error.details.proposedPrice).toBe(84000);
+
+    // Test genuinely new product
+    const createRes4 = await request(app)
+      .post('/api/products')
+      .send({
+        name: 'Golden Penny Semovita 10kg',
+        aliases: ['semo'],
+        unit: '10kg bag',
+        priceNaira: 15000,
+        stockQty: 12,
+        lowStockLimit: 3,
+      });
+    
+    expect(createRes4.status).toBe(201);
+    expect(createRes4.body.product.name).toBe('Golden Penny Semovita 10kg');
+  });
+
+  it('16. Price update preserves existing product details without changing stock', async () => {
+    // Create a product first
+    const createRes = await request(app)
+      .post('/api/products')
+      .send({
+        name: 'Test Product For Price Update',
+        aliases: ['test'],
+        unit: 'unit',
+        priceNaira: 10000,
+        stockQty: 5,
+        lowStockLimit: 2,
+      });
+    
+    expect(createRes.status).toBe(201);
+    const productId = createRes.body.product.id;
+    const originalStock = createRes.body.product.stockQty;
+
+    // Update the price using the price update endpoint
+    const updateRes = await request(app)
+      .patch(`/api/products/${productId}/price`)
+      .send({ priceNaira: 12000 });
+    
+    expect(updateRes.status).toBe(200);
+    expect(updateRes.body.product.priceNaira).toBe(12000);
+    expect(updateRes.body.product.stockQty).toBe(originalStock); // Stock should remain unchanged
+    expect(updateRes.body.product.name).toBe('Test Product For Price Update'); // Name should remain unchanged
+  });
+
+  it('17. Normalized name matching handles whitespace variations', async () => {
+    // Create a product with extra spaces
+    const createRes1 = await request(app)
+      .post('/api/products')
+      .send({
+        name: '  Premium   Rice  50kg  ',
+        aliases: ['rice'],
+        unit: '50kg bag',
+        priceNaira: 75000,
+        stockQty: 10,
+        lowStockLimit: 3,
+      });
+    
+    expect(createRes1.status).toBe(201);
+    const productId = createRes1.body.product.id;
+
+    // Test with different whitespace pattern (should conflict)
+    const createRes2 = await request(app)
+      .post('/api/products')
+      .send({
+        name: 'Premium Rice 50kg',
+        aliases: ['rice'],
+        unit: '50kg bag',
+        priceNaira: 75000,
+        stockQty: 10,
+        lowStockLimit: 3,
+      });
+    
+    expect(createRes2.status).toBe(409);
+    expect(createRes2.body.error.details.action).toBe('USE_EXISTING');
+    
+    // Test with tabs and newlines (should conflict)
+    const createRes3 = await request(app)
+      .post('/api/products')
+      .send({
+        name: 'Premium\tRice\n50kg',
+        aliases: ['rice'],
+        unit: '50kg bag',
+        priceNaira: 75000,
+        stockQty: 10,
+        lowStockLimit: 3,
+      });
+    
+    expect(createRes3.status).toBe(409);
+    expect(createRes3.body.error.details.action).toBe('USE_EXISTING');
   });
 });

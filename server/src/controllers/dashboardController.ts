@@ -27,3 +27,96 @@ export async function handleGetAgentLogs(req: Request, res: Response): Promise<v
     })),
   });
 }
+
+export async function handleExportSalesReport(req: Request, res: Response): Promise<void> {
+  const { startDate, endDate } = req.query;
+  
+  // Parse dates or use defaults (last 30 days)
+  const end = endDate ? new Date(endDate as string) : new Date();
+  const start = startDate ? new Date(startDate as string) : new Date(end.getTime() - 30 * 24 * 60 * 60 * 1000);
+  
+  // Validate dates
+  if (isNaN(start.getTime()) || isNaN(end.getTime())) {
+    res.status(400).json({ error: { message: 'Invalid date format. Use YYYY-MM-DD' } });
+    return;
+  }
+  
+  // Ensure end date is not before start date
+  if (start > end) {
+    res.status(400).json({ error: { message: 'Start date cannot be after end date' } });
+    return;
+  }
+
+  try {
+    // Get orders within date range
+    const orders = await prisma.order.findMany({
+      where: {
+        createdAt: {
+          gte: start,
+          lte: end,
+        },
+      },
+      include: {
+        customer: {
+          select: {
+            name: true,
+            phone: true,
+          },
+        },
+        items: {
+          include: {
+            product: {
+              select: {
+                name: true,
+                unit: true,
+              },
+            },
+          },
+        },
+      },
+      orderBy: {
+        createdAt: 'desc',
+      },
+    });
+
+    // Generate CSV content
+    const headers = [
+      'Order ID',
+      'Customer Name',
+      'Customer Phone',
+      'Payment Status',
+      'Total Amount (₦)',
+      'Date Created',
+      'Items Count',
+      'Items Details'
+    ].join(',') + '\n';
+
+    const rows = orders.map(order => {
+      const itemsDetails = order.items.map(item => 
+        `${item.quantity}x ${item.product.name} (${item.product.unit}) @ ₦${item.unitPrice} = ₦${item.subtotal}`
+      ).join('; ');
+      
+      return [
+        order.id,
+        `"${order.customer.name || 'N/A'}"`,
+        `"${order.customer.phone || 'N/A'}"`,
+        order.paymentStatus,
+        order.totalAmount,
+        order.createdAt.toISOString().split('T')[0],
+        order.items.length,
+        `"${itemsDetails.replace(/"/g, '""')}"`
+      ].join(',');
+    }).join('\n');
+
+    const csvContent = headers + rows;
+
+    // Set headers for CSV download
+    res.setHeader('Content-Type', 'text/csv');
+    res.setHeader('Content-Disposition', `attachment; filename="kasuwa-sales-report-${start.toISOString().split('T')[0]}-to-${end.toISOString().split('T')[0]}.csv"`);
+    
+    res.send(csvContent);
+  } catch (error) {
+    console.error('CSV Export Error:', error);
+    res.status(500).json({ error: { message: 'Failed to generate sales report' } });
+  }
+}

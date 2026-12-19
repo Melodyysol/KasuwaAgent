@@ -1,7 +1,7 @@
 import { StockMovementType } from '@prisma/client';
 import { prisma } from '../../config/prisma.js';
 import { ConflictError, NotFoundError, ValidationError } from '../../utils/errors.js';
-import { normalizeText, parseAliases, serializeAliases } from '../../utils/format.js';
+import { formatNaira, normalizeText, parseAliases, serializeAliases } from '../../utils/format.js';
 
 export type StockStatus = 'IN_STOCK' | 'LOW_STOCK' | 'OUT_OF_STOCK';
 
@@ -252,11 +252,41 @@ export async function createProduct(input: {
     throw new ValidationError('lowStockLimit must be a non-negative integer.');
   }
 
-  const existing = await prisma.product.findUnique({
-    where: { name: input.name.trim() },
-  });
+  // Normalize the input name for comparison
+  const normalizedName = normalizeText(input.name);
+  
+  // Find existing product with normalized name matching
+  const allProducts = await prisma.product.findMany();
+  const existing = allProducts.find(
+    (p) => normalizeText(p.name) === normalizedName
+  );
+
   if (existing) {
-    throw new ConflictError(`A product named "${input.name.trim()}" already exists.`);
+    // Product with same normalized name exists
+    if (existing.priceNaira === input.priceNaira) {
+      // Same price - return existing product with explanation
+      throw new ConflictError(
+        `Product "${existing.name}" already exists with the same price of ${formatNaira(input.priceNaira)}.`,
+        {
+          productId: existing.id,
+          existingProductName: existing.name,
+          existingPrice: existing.priceNaira,
+          action: 'USE_EXISTING'
+        }
+      );
+    } else {
+      // Different price - return both prices for vendor decision
+      throw new ConflictError(
+        `Product "${existing.name}" already exists but with a different price.`,
+        {
+          productId: existing.id,
+          existingProductName: existing.name,
+          existingPrice: existing.priceNaira,
+          proposedPrice: input.priceNaira,
+          action: 'PRICE_CONFLICT'
+        }
+      );
+    }
   }
 
   const created = await prisma.$transaction(async (tx) => {
