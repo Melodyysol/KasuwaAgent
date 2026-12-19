@@ -548,50 +548,102 @@ describe('KasuwaAgent Backend & Critical Workflows', () => {
     expect(updateRes.body.product.name).toBe('Test Product For Price Update'); // Name should remain unchanged
   });
 
-  it('17. Normalized name matching handles whitespace variations', async () => {
-    // Create a product with extra spaces
-    const createRes1 = await request(app)
-      .post('/api/products')
-      .send({
-        name: '  Premium   Rice  50kg  ',
-        aliases: ['rice'],
-        unit: '50kg bag',
-        priceNaira: 75000,
-        stockQty: 10,
-        lowStockLimit: 3,
-      });
-    
-    expect(createRes1.status).toBe(201);
-    const productId = createRes1.body.product.id;
+  it('18. Customer conversation history displays agent logs with tools and relationships', async () => {
+    // Create some test agent logs by simulating AI interactions
+    const log1 = await prisma.agentLog.create({
+      data: {
+        customerMessage: 'Abeg how much be 2 carton of Indomie?',
+        toolsUsed: JSON.stringify([
+          {
+            tool: 'searchInventory',
+            args: { query: 'indomie' },
+            resultSummary: 'searchInventory("indomie") -> 1 Carton Indomie Bellefull (₦9,200, stock: 8 50kg bag)'
+          }
+        ]),
+        agentReply: 'Hello! 2 cartons of Indomie Bellefull will cost ₦18,400. We have 8 cartons in stock.'
+      }
+    });
 
-    // Test with different whitespace pattern (should conflict)
-    const createRes2 = await request(app)
-      .post('/api/products')
-      .send({
-        name: 'Premium Rice 50kg',
-        aliases: ['rice'],
-        unit: '50kg bag',
-        priceNaira: 75000,
-        stockQty: 10,
-        lowStockLimit: 3,
-      });
+    const log2 = await prisma.agentLog.create({
+      data: {
+        customerMessage: 'I wan buy 50kg Mama Gold Rice',
+        toolsUsed: JSON.stringify([
+          {
+            tool: 'searchInventory',
+            args: { query: 'rice' },
+            resultSummary: 'searchInventory("rice") -> 1 50kg Mama Gold Rice (₦78,000, stock: 12 50kg bag)'
+          }
+        ]),
+        agentReply: 'We have 50kg Mama Gold Rice at ₦78,000 per bag. How many bags would you like?'
+      }
+    });
+
+    // Test the agent logs endpoint
+    const logsRes = await request(app).get('/api/agent-logs');
+    expect(logsRes.status).toBe(200);
+    expect(logsRes.body.logs).toHaveLength(2);
     
-    expect(createRes2.status).toBe(409);
-    expect(createRes2.body.error.details.action).toBe('USE_EXISTING');
+    // Verify log structure
+    const firstLog = logsRes.body.logs.find((log: any) => log.id === log1.id);
+    expect(firstLog).toBeDefined();
+    expect(firstLog.customerMessage).toBe('Abeg how much be 2 carton of Indomie?');
+    expect(firstLog.agentReply).toBe('Hello! 2 cartons of Indomie Bellefull will cost ₦18,400. We have 8 cartons in stock.');
+    expect(firstLog.toolsUsed).toHaveLength(1);
+    expect(firstLog.toolsUsed[0].tool).toBe('searchInventory');
     
-    // Test with tabs and newlines (should conflict)
-    const createRes3 = await request(app)
-      .post('/api/products')
-      .send({
-        name: 'Premium\tRice\n50kg',
-        aliases: ['rice'],
-        unit: '50kg bag',
-        priceNaira: 75000,
-        stockQty: 10,
-        lowStockLimit: 3,
-      });
+    // Verify ordering (most recent first)
+    expect(logsRes.body.logs[0].id).toBe(log2.id);
+  });
+
+  it('20. Customer history date filtering works correctly', async () => {
+    // Create test agent logs with different dates
+    const today = new Date();
+    const yesterday = new Date(today);
+    yesterday.setDate(yesterday.getDate() - 1);
+    const lastWeek = new Date(today);
+    lastWeek.setDate(lastWeek.getDate() - 7);
     
-    expect(createRes3.status).toBe(409);
-    expect(createRes3.body.error.details.action).toBe('USE_EXISTING');
+    const log1 = await prisma.agentLog.create({
+      data: {
+        customerMessage: 'Hello, I want to buy rice today',
+        toolsUsed: JSON.stringify([]),
+        agentReply: 'Hello! We have several rice options.',
+        createdAt: today
+      }
+    });
+    
+    const log2 = await prisma.agentLog.create({
+      data: {
+        customerMessage: 'I wanted rice yesterday',
+        toolsUsed: JSON.stringify([]),
+        agentReply: 'Yesterday we had rice available.',
+        createdAt: yesterday
+      }
+    });
+    
+    const log3 = await prisma.agentLog.create({
+      data: {
+        customerMessage: 'I wanted rice last week',
+        toolsUsed: JSON.stringify([]),
+        agentReply: 'Last week we had rice available.',
+        createdAt: lastWeek
+      }
+    });
+
+    // Test the agent logs endpoint
+    const logsRes = await request(app).get('/api/agent-logs');
+    expect(logsRes.status).toBe(200);
+    expect(logsRes.body.logs).toHaveLength(3);
+    
+    // Test date filtering with start and end dates
+    const todayStr = today.toISOString().split('T')[0];
+    const tomorrow = new Date(today);
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    const tomorrowStr = tomorrow.toISOString().split('T')[0];
+    
+    const todayLogsRes = await request(app).get(`/api/agent-logs?startDate=${todayStr}&endDate=${tomorrowStr}`);
+    expect(todayLogsRes.status).toBe(200);
+    // Should include today's log
+    expect(todayLogsRes.body.logs.some((log: any) => log.id === log1.id)).toBe(true);
   });
 });

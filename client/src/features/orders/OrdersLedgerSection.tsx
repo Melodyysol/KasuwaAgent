@@ -45,7 +45,7 @@ export function OrdersLedgerSection({
               key={tab}
               type="button"
               onClick={() => setFilter(tab)}
-              className={`rounded-xl px-3.5 py-2 text-xs font-bold transition ${
+              className={`rounded-xl px-3.5 py-2 text-xs font-bold transition cursor-pointer ${
                 filter === tab
                   ? 'bg-emerald-700 text-white shadow-2xs'
                   : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
@@ -131,7 +131,7 @@ export function OrdersLedgerSection({
                       <button
                         type="button"
                         onClick={() => setConfirmTarget(order)}
-                        className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-800"
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-800 cursor-pointer"
                       >
                         <CheckCircle2 className="h-3.5 w-3.5" />
                         Mark Paid
@@ -198,7 +198,7 @@ export function OrdersLedgerSection({
                   <button
                     type="button"
                     onClick={() => setConfirmTarget(order)}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 px-3.5 py-2 text-xs font-bold text-white"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 px-3.5 py-2 text-xs font-bold text-white cursor-pointer"
                   >
                     <CheckCircle2 className="h-3.5 w-3.5" />
                     Mark Paid

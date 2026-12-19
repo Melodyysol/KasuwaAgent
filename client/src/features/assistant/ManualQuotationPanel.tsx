@@ -153,7 +153,7 @@ export function ManualQuotationPanel({
             type="button"
             onClick={handleAddLine}
             disabled={!activeProductId}
-            className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-emerald-700 bg-emerald-50 px-4 py-2 text-xs font-bold text-emerald-800 hover:bg-emerald-100 disabled:opacity-50"
+            className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-emerald-700 bg-emerald-50 px-4 py-2 text-xs font-bold text-emerald-800 hover:bg-emerald-100 disabled:opacity-50 cursor-pointer"
           >
             <Plus className="h-4 w-4" />
             Add Item
@@ -183,7 +183,7 @@ export function ManualQuotationPanel({
                     <button
                       type="button"
                       onClick={() => handleRemoveLine(item.productId)}
-                      className="rounded-lg p-1 text-slate-400 hover:bg-white hover:text-rose-600"
+                      className="rounded-lg p-1 text-slate-400 hover:bg-white hover:text-rose-600 cursor-pointer"
                       aria-label={`Remove ${p.name}`}
                     >
                       <Trash2 className="h-3.5 w-3.5" />
@@ -200,7 +200,7 @@ export function ManualQuotationPanel({
                 type="button"
                 onClick={() => void handleGenerate()}
                 disabled={submitting}
-                className="rounded-xl bg-emerald-700 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-800 disabled:opacity-50"
+                className="rounded-xl bg-emerald-700 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-800 disabled:opacity-50 cursor-pointer"
               >
                 {submitting ? 'Generating...' : 'Generate Manual Quotation'}
               </button>

@@ -8,10 +8,28 @@ export async function handleGetDashboardSummary(_req: Request, res: Response): P
 }
 
 export async function handleGetAgentLogs(req: Request, res: Response): Promise<void> {
-  const limit = req.query.limit ? Math.min(Math.max(Number(req.query.limit), 1), 100) : 25;
+  const limit = req.query.limit ? Math.min(Math.max(Number(req.query.limit), 1), 100) : 100;
+  
+  // Handle date filtering
+  let whereClause = {};
+  if (req.query.startDate || req.query.endDate) {
+    const startDate = req.query.startDate ? new Date(req.query.startDate as string) : null;
+    const endDate = req.query.endDate ? new Date(req.query.endDate as string) : null;
+    
+    if (startDate || endDate) {
+      whereClause = {
+        createdAt: {
+          ...(startDate && { gte: startDate }),
+          ...(endDate && { lte: endDate })
+        }
+      };
+    }
+  }
+  
   const logs = await prisma.agentLog.findMany({
+    where: whereClause,
     orderBy: { createdAt: 'desc' },
-    take: Number.isInteger(limit) ? limit : 25,
+    take: Number.isInteger(limit) ? limit : 100,
   });
 
   res.json({

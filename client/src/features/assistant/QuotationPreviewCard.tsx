@@ -277,7 +277,7 @@ export function QuotationPreviewCard({
               <button
                 type="button"
                 onClick={() => setPaymentStatus('PAID')}
-                className={`flex items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-xs font-bold transition ${
+                className={`flex items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-xs font-bold transition cursor-pointer ${
                   paymentStatus === 'PAID'
                     ? 'border-emerald-700 bg-emerald-700 text-white shadow-xs'
                     : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
@@ -289,7 +289,7 @@ export function QuotationPreviewCard({
               <button
                 type="button"
                 onClick={() => setPaymentStatus('CREDIT')}
-                className={`flex items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-xs font-bold transition ${
+                className={`flex items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-xs font-bold transition cursor-pointer ${
                   paymentStatus === 'CREDIT'
                     ? 'border-amber-600 bg-amber-600 text-white shadow-xs'
                     : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
@@ -306,7 +306,7 @@ export function QuotationPreviewCard({
               type="button"
               onClick={() => void onReject(quotation.id)}
               disabled={submitting}
-              className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50 cursor-pointer"
             >
               <XCircle className="h-4 w-4 text-rose-600" />
               Reject Quote
@@ -325,7 +325,7 @@ export function QuotationPreviewCard({
                   idempotencyKey,
                 });
               }}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-700 px-5 py-2.5 text-sm font-bold text-white shadow-xs hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-700 px-5 py-2.5 text-sm font-bold text-white shadow-xs hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
             >
               <CheckCircle2 className="h-4 w-4" />
               {submitting ? 'Creating Order...' : 'Approve & Deduct Stock'}

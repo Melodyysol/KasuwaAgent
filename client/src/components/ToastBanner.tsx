@@ -36,7 +36,7 @@ export function ToastBanner({ toast, onDismiss }: ToastBannerProps) {
       <button
         type="button"
         onClick={onDismiss}
-        className="rounded-lg p-1 opacity-70 hover:opacity-100"
+        className="rounded-lg p-1 opacity-70 hover:opacity-100 cursor-pointer"
         aria-label="Dismiss message"
       >
         <X className="h-4 w-4" />

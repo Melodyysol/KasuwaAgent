@@ -78,45 +78,71 @@ export function BusinessInsights({ summary, onGoToInventory }: BusinessInsightsP
           <div className="flex items-center justify-between">
             <h2 className="flex items-center gap-2 text-sm font-bold text-slate-900">
               <AlertTriangle className="h-4 w-4 text-amber-600" />
-              Low-Stock Alerts
+              Smart Inventory Alerts
             </h2>
             <button
               type="button"
               onClick={onGoToInventory}
-              className="text-xs font-semibold text-emerald-700 hover:text-emerald-800"
+              className="text-xs font-semibold text-emerald-700 hover:text-emerald-800 cursor-pointer"
             >
               Manage Stock →
             </button>
           </div>
 
           {summary.lowStockProducts.length === 0 ? (
-            <p className="mt-3 text-xs text-emerald-700">
-              All products are comfortably above their low-stock thresholds.
-            </p>
+            <div className="mt-3 rounded-xl bg-emerald-50 p-4">
+              <p className="text-xs font-semibold text-emerald-800">
+                ✅ All products are comfortably above their low-stock thresholds.
+              </p>
+            </div>
           ) : (
-            <ul className="mt-3 space-y-2.5">
-              {summary.lowStockProducts.map((product) => (
-                <li
-                  key={product.id}
-                  className="flex items-center justify-between rounded-xl border border-amber-200/80 bg-amber-50/50 px-3 py-2"
-                >
-                  <div className="min-w-0 pr-2">
-                    <p className="truncate text-sm font-semibold text-slate-900">{product.name}</p>
-                    <p className="text-xs text-slate-600">
-                      Threshold: {product.lowStockLimit} {product.unit}
-                    </p>
-                  </div>
-                  <StatusBadge
-                    label={
-                      product.stockQty <= 0
-                        ? 'Out of stock'
-                        : `${product.stockQty} left`
-                    }
-                    tone={product.stockQty <= 0 ? 'rose' : 'amber'}
-                  />
-                </li>
-              ))}
-            </ul>
+            <div className="mt-3 space-y-2.5">
+              {summary.lowStockProducts
+                .sort((a, b) => {
+                  // Sort by criticality: out of stock first, then by stock level
+                  if (a.stockQty <= 0 && b.stockQty > 0) return -1;
+                  if (a.stockQty > 0 && b.stockQty <= 0) return 1;
+                  return a.stockQty - b.stockQty;
+                })
+                .map((product) => {
+                  const isOutOfStock = product.stockQty <= 0;
+                  const isLowStock = product.stockQty <= product.lowStockLimit;
+                  
+                  return (
+                    <div
+                      key={product.id}
+                      className={`flex items-center justify-between rounded-xl px-3 py-2 ${
+                        isOutOfStock
+                          ? 'border border-rose-200/80 bg-rose-50/50'
+                          : 'border border-amber-200/80 bg-amber-50/50'
+                      }`}
+                    >
+                      <div className="min-w-0 pr-2">
+                        <p className="truncate text-sm font-semibold text-slate-900">{product.name}</p>
+                        <div className="mt-1 flex flex-wrap items-center gap-2 text-xs">
+                          <span className="text-slate-600">
+                            Current: <strong>{product.stockQty}</strong> {product.unit}
+                          </span>
+                          <span className="text-slate-400">•</span>
+                          <span className="text-slate-600">
+                            Threshold: <strong>{product.lowStockLimit}</strong> {product.unit}
+                          </span>
+                        </div>
+                      </div>
+                      <StatusBadge
+                        label={
+                          isOutOfStock
+                            ? 'Out of Stock'
+                            : isLowStock
+                              ? 'Low Stock'
+                              : 'Normal'
+                        }
+                        tone={isOutOfStock ? 'rose' : isLowStock ? 'amber' : 'emerald'}
+                      />
+                    </div>
+                  );
+                })}
+            </div>
           )}
         </section>
       </div>
@@ -141,7 +167,7 @@ export function BusinessInsights({ summary, onGoToInventory }: BusinessInsightsP
               const endDate = new Date();
               window.open(`/api/export/sales-report.csv?startDate=${startDate.toISOString().split('T')[0]}&endDate=${endDate.toISOString().split('T')[0]}`, '_blank');
             }}
-            className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 transition-colors"
+            className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 transition-colors cursor-pointer"
           >
             Export CSV
           </button>

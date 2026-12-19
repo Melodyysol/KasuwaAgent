@@ -4,6 +4,7 @@ import { ToastBanner, type ToastMessage } from '../components/ToastBanner';
 import { AiAssistantPanel } from '../features/assistant/AiAssistantPanel';
 import { CustomerStorefrontChat } from '../features/assistant/CustomerStorefrontChat';
 import { BusinessInsights } from '../features/dashboard/BusinessInsights';
+import { CustomerHistory } from '../features/dashboard/CustomerHistory';
 import { DashboardHeader, type AppViewMode } from '../features/dashboard/DashboardHeader';
 import { InventorySection } from '../features/inventory/InventorySection';
 import { OrdersLedgerSection } from '../features/orders/OrdersLedgerSection';
@@ -11,7 +12,7 @@ import { useKasuwaData } from '../hooks/useKasuwaData';
 import { api, ApiClientError } from '../services/api';
 import type { AssistantResponse, Order, PaymentStatus, Quotation } from '../types';
 
-type ActiveTab = 'assistant' | 'inventory' | 'orders' | 'insights';
+type ActiveTab = 'assistant' | 'inventory' | 'orders' | 'insights' | 'history';
 
 export function DashboardPage() {
   const {
@@ -20,6 +21,7 @@ export function DashboardPage() {
     orders,
     quotations,
     movements,
+    agentLogs,
     aiStatus,
     loading,
     error,
@@ -271,6 +273,7 @@ export function DashboardPage() {
       badge: summary?.outstandingCreditCount || undefined,
     },
     { id: 'insights', label: 'Insights & Activity', icon: BarChart3 },
+    { id: 'history', label: 'Customer History', icon: Bot },
   ];
 
   return (
@@ -297,7 +300,7 @@ export function DashboardPage() {
                   key={item.id}
                   type="button"
                   onClick={() => setActiveTab(item.id)}
-                  className={`inline-flex shrink-0 items-center gap-2 border-b-2 px-4 py-3 text-sm font-semibold transition ${
+                  className={`inline-flex shrink-0 items-center gap-2 border-b-2 px-4 py-3 text-sm font-semibold transition cursor-pointer ${
                     active
                       ? 'border-emerald-700 text-emerald-800'
                       : 'border-transparent text-slate-600 hover:text-slate-900'
@@ -390,6 +393,14 @@ export function DashboardPage() {
                 onGoToInventory={() => setActiveTab('inventory')}
               />
             )}
+
+            {activeTab === 'history' && (
+              <CustomerHistory 
+                agentLogs={agentLogs} 
+                orders={orders} 
+                quotations={quotations} 
+              />
+            )}
           </>
         )}
       </main>
@@ -405,7 +416,7 @@ export function DashboardPage() {
                 key={item.id}
                 type="button"
                 onClick={() => setActiveTab(item.id)}
-                className={`relative flex flex-col items-center justify-center py-2.5 text-[11px] font-semibold ${
+                className={`relative flex flex-col items-center justify-center py-2.5 text-[11px] font-semibold cursor-pointer ${
                   active ? 'text-emerald-800' : 'text-slate-500'
                 }`}
               >

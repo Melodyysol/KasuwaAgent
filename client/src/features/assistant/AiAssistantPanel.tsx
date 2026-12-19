@@ -174,7 +174,7 @@ export function AiAssistantPanel({
                     key={chip}
                     type="button"
                     onClick={() => setMessage(chip)}
-                    className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-left text-xs font-medium text-slate-700 transition hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-900"
+                    className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-left text-xs font-medium text-slate-700 transition hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-900 cursor-pointer"
                   >
                     {chip}
                   </button>
@@ -185,7 +185,7 @@ export function AiAssistantPanel({
             <button
               type="submit"
               disabled={processingAi || message.trim().length < 2}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 py-3 text-sm font-bold text-white shadow-xs transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 py-3 text-sm font-bold text-white shadow-xs transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
             >
               {processingAi ? (
                 <>

@@ -22,7 +22,7 @@ export function WhatsappReplyActions({ text }: WhatsappReplyActionsProps) {
       <button
         type="button"
         onClick={handleCopy}
-        className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+        className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-100 cursor-pointer"
       >
         {copied ? (
           <>
@@ -41,7 +41,7 @@ export function WhatsappReplyActions({ text }: WhatsappReplyActionsProps) {
         href={whatsappUrl}
         target="_blank"
         rel="noopener noreferrer"
-        className="inline-flex items-center gap-1.5 rounded-lg bg-green-600 px-2.5 py-1 text-xs font-semibold text-white shadow-2xs transition hover:bg-green-700"
+        className="inline-flex items-center gap-1.5 rounded-lg bg-green-600 px-2.5 py-1 text-xs font-semibold text-white shadow-2xs transition hover:bg-green-700 cursor-pointer"
       >
         <MessageCircle className="h-3.5 w-3.5" />
         Send via WhatsApp

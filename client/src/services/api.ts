@@ -162,7 +162,13 @@ export const api = {
       method: 'PATCH',
     }),
 
-  getAgentLogs: () => request<{ logs: AgentLog[] }>('/agent-logs'),
+  getAgentLogs: (params?: { startDate?: string; endDate?: string }) => {
+    const qs = new URLSearchParams();
+    if (params?.startDate) qs.set('startDate', params.startDate);
+    if (params?.endDate) qs.set('endDate', params.endDate);
+    const suffix = qs.toString() ? `?${qs.toString()}` : '';
+    return request<{ logs: AgentLog[] }>(`/agent-logs${suffix}`);
+  },
   
   exportSalesReport: (startDate?: string, endDate?: string) => {
     const params = new URLSearchParams();
