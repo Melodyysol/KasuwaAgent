@@ -228,11 +228,16 @@ After deploying the backend, you need to run initial migrations and seed the dat
 1. **Run Initial Migration**
    ```bash
    # Using Render Shell (in Render dashboard)
-   npm run db:migrate --workspace=server
+   # First generate Prisma Client
+   npm run db:generate --workspace=server
    
+   # Then deploy migrations (use migrate deploy, NOT migrate dev)
+   npx prisma migrate deploy --schema server/prisma/schema.prisma
+
    # Or using Render CLI
    render ssh --service-id=<your-service-id>
    cd /opt/render/project/src/server
+   npx prisma generate
    npx prisma migrate deploy
    ```
 
@@ -240,12 +245,18 @@ After deploying the backend, you need to run initial migrations and seed the dat
    ```bash
    # Using Render Shell
    npm run db:seed --workspace=server
-   
+
    # Or using Render CLI
    render ssh --service-id=<your-service-id>
    cd /opt/render/project/src/server
    node prisma/seed.js
    ```
+
+**Important Notes:**
+- Always use `prisma migrate deploy` for production, not `prisma migrate dev`
+- `prisma migrate deploy` applies already-committed migrations to production
+- `prisma migrate dev` is only for development environments
+- Prisma Client must be generated before running migrations
 
 ## Demo Workflow
 
