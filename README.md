@@ -161,6 +161,91 @@ cd .. && npm run build
 ```
 
 ---
+---
+
+## Deployment Instructions
+
+### Deploying to Render (Backend)
+
+1. **Create a new Web Service on Render**
+   - Go to https://dashboard.render.com/select-repo?type=web
+   - Connect your GitHub repository
+   - Set the following configuration:
+     - **Name**: kasuwa-agent-backend
+     - **Runtime**: Node
+     - **Build Command**: `npm run build --workspace=server`
+     - **Start Command**: `npm run start --workspace=server`
+     - **Plan**: Free or Starter (depending on your needs)
+
+2. **Configure Environment Variables**
+   In the Render dashboard under your web service settings:
+   ```
+   NODE_ENV=production
+   CORS_ORIGIN=https://your-frontend-domain.vercel.app
+   OPENROUTER_API_KEY=your-openrouter-api-key-here
+   OPENROUTER_MODEL=openrouter/auto
+   ```
+
+3. **Set Up Persistent Storage for SQLite**
+   - In the Render dashboard, go to your web service settings
+   - Under "Disks" section, add a new disk:
+     - **Mount Path**: `/var/data`
+     - **Size**: 1GB (adjust as needed)
+   - Add environment variable:
+     ```
+     RENDER_DISK_PATH=/var/data
+     ```
+
+4. **Deploy**
+   - Click "Create Web Service"
+   - Wait for the build and deployment to complete
+
+### Deploying to Vercel (Frontend)
+
+1. **Create a new Project on Vercel**
+   - Go to https://vercel.com/new
+   - Import your GitHub repository
+   - Set the following configuration:
+     - **Framework Preset**: Vite
+     - **Root Directory**: `/client`
+     - **Build Command**: `npm run build`
+     - **Output Directory**: `dist`
+
+2. **Configure Environment Variables**
+   In the Vercel dashboard under your project settings:
+   ```
+   VITE_API_BASE_URL=https://your-backend-domain.onrender.com/api
+   ```
+
+3. **Deploy**
+   - Click "Deploy"
+   - Wait for the build and deployment to complete
+
+### Running Database Migrations and Seeding in Production
+
+After deploying the backend, you need to run initial migrations and seed the database:
+
+1. **Run Initial Migration**
+   ```bash
+   # Using Render Shell (in Render dashboard)
+   npm run db:migrate --workspace=server
+   
+   # Or using Render CLI
+   render ssh --service-id=<your-service-id>
+   cd /opt/render/project/src/server
+   npx prisma migrate deploy
+   ```
+
+2. **Seed Initial Data**
+   ```bash
+   # Using Render Shell
+   npm run db:seed --workspace=server
+   
+   # Or using Render CLI
+   render ssh --service-id=<your-service-id>
+   cd /opt/render/project/src/server
+   node prisma/seed.js
+   ```
 
 ## Demo Workflow
 

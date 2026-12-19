@@ -10,7 +10,8 @@ import type {
   StockMovement,
 } from '../types';
 
-const API_BASE = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/$/, '') || '/api';
+const API_BASE = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/$/, '') || 
+                 (typeof window !== 'undefined' ? window.location.origin.replace(/\/$/, '') + '/api' : '/api');
 
 export class ApiClientError extends Error {
   public readonly status: number;
