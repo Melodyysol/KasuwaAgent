@@ -173,9 +173,10 @@ cd .. && npm run build
    - Set the following configuration:
      - **Name**: kasuwa-agent-backend
      - **Runtime**: Node
-     - **Build Command**: `npm run build --workspace=server`
+     - **Build Command**: `npm ci --include=dev && npm run build --workspace=server`
      - **Start Command**: `npm run start --workspace=server`
      - **Plan**: Free or Starter (depending on your needs)
+     - **Node Version**: 24.x (matching project requirements)
 
 2. **Configure Environment Variables**
    In the Render dashboard under your web service settings:
