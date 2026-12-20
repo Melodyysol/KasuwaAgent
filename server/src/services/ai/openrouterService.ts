@@ -16,7 +16,7 @@ import {
 import { getBusinessSummary } from '../orders/dashboardService.js';
 import { createQuotation } from '../orders/quotationService.js';
 
-export const SYSTEM_INSTRUCTION = `You are KasuwaAgent, a helpful sales assistant for a small market business in Ilorin, Kwara State (Mandate Market & Oja Oba).
+export const SYSTEM_INSTRUCTION = `You are Ojaivo, a helpful sales assistant for a small market business in Ilorin, Kwara State (Mandate Market & Oja Oba).
 
 You understand English, Nigerian Pidgin, and Yoruba-mixed English (for example: "abeg", "how much be", "elo ni", "iresi", "ororo", "ewa", "gallon", "derica", "I go transfer tomorrow", "I don pay cash").
 
@@ -213,7 +213,7 @@ function createOpenRouterClient(): OpenRouterLikeClient {
     apiKey: env.OPENROUTER_API_KEY,
     defaultHeaders: {
       'HTTP-Referer': env.CORS_ORIGIN.split(',')[0]?.trim() || 'http://localhost:5173',
-      'X-Title': 'KasuwaAgent',
+      'X-Title': 'Ojaivo',
     },
   }) as unknown as OpenRouterLikeClient;
 }

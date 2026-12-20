@@ -44,7 +44,7 @@ export function useKasuwaData() {
       const msg =
         err instanceof ApiClientError
           ? err.message
-          : 'Unable to reach KasuwaAgent backend API.';
+          : 'Unable to reach the Ojaivo backend API.';
       setError(msg);
     } finally {
       setLoading(false);

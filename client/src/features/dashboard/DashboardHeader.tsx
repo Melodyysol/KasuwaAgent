@@ -7,7 +7,6 @@ import {
   Package,
   RefreshCw,
   ShieldCheck,
-  Store,
   TrendingUp,
 } from 'lucide-react';
 import { formatNaira } from '../../lib/format';
@@ -37,24 +36,25 @@ export function DashboardHeader({
   const aiReady = aiStatus?.status === 'READY';
 
   return (
-    <header className="border-b border-slate-200 bg-white">
+    <header className="border-b border-brand-forest/10 bg-brand-ivory">
       <div className="mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-emerald-800 text-white shadow-sm">
-              <Store className="h-5 w-5" />
+            <div className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-brand-forest text-brand-mint shadow-sm" aria-hidden="true">
+              <span className="font-display text-xl font-extrabold tracking-tight">O</span>
+              <span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-brand-amber" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h1 className="text-lg font-extrabold tracking-tight text-slate-900 sm:text-xl">
-                  KasuwaAgent
+                <h1 className="text-lg font-extrabold tracking-tight text-brand-forest sm:text-xl">
+                  Ojaivo
                 </h1>
-                <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800 ring-1 ring-emerald-700/15">
-                  Ilorin Markets
+                <span className="rounded-full bg-brand-mint px-2.5 py-0.5 text-[11px] font-semibold text-brand-forest ring-1 ring-brand-forest/10">
+                  Business operations
                 </span>
               </div>
               <p className="text-xs text-slate-500 sm:text-sm">
-                Mandate Market &amp; Oja Oba — AI Sales, Quotations &amp; Inventory Assistant
+                Smarter business. Better possibilities.
               </p>
             </div>
           </div>

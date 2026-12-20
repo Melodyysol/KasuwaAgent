@@ -27,7 +27,7 @@ async function resetAndSeed() {
   resetAiObservedStatus();
 }
 
-describe('KasuwaAgent Backend & Critical Workflows', () => {
+describe('Ojaivo Backend & Critical Workflows', () => {
   beforeAll(async () => {
     await prisma.$connect();
   });

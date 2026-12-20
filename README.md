@@ -1,10 +1,16 @@
-# KasuwaAgent — AI Sales & Inventory Assistant
+# Ojaivo — Smarter business. Better possibilities.
 
-**KasuwaAgent** is a full-stack, mobile-first AI Sales and Inventory Assistant designed for small market vendors in Kwara State, Nigeria (particularly **Mandate Market** and **Oja Oba**, Ilorin).
+**Ojaivo** is a full-stack, mobile-first AI-powered business operations platform, currently focused on helping small market businesses manage sales, quotations, inventory, and orders in Kwara State, Nigeria.
+
+Ojaivo is the proposed internal product identity while domain and trademark checks are pending. This repository makes no public-launch or legal-availability claim. The name draws inspiration from Yoruba *ọjà* (“market”) and pairs that entrepreneurial grounding with global ambition.
+
+**Tagline:** Smarter business. Better possibilities.
+
+**Initial brand palette:** Deep Forest `#142B29`, Soft Mint `#D8F0DF`, Warm Amber `#E9A44A`, and Warm Ivory `#F5F3ED`.
 
 Vendors can paste incoming customer messages written in **English**, **Nigerian Pidgin**, or **Yoruba-mixed English**, verify live stock and prices from an actual SQLite database, generate persistent quotations with WhatsApp-ready replies, and record **PAID** or **CREDIT** orders only after explicit vendor approval.
 
-> **Important Scope Note**: KasuwaAgent prepares WhatsApp-ready responses for copy-and-paste and tracks credit/paid orders manually approved by the vendor. It does **not** connect directly to the WhatsApp Business API or perform automatic bank payment verification.
+> **Important Scope Note**: Ojaivo prepares WhatsApp-ready responses for copy-and-paste and tracks credit/paid orders manually approved by the vendor. It does **not** connect directly to the WhatsApp Business API or perform automatic bank payment verification.
 
 ---
 
@@ -262,7 +268,7 @@ After deploying the backend, you need to run initial migrations and seed the dat
 ## Demo Workflow
 
 1. **Enquiry in Pidgin / Yoruba-English**: Paste `"I wan buy 3 carton of Indomie, I go transfer money tomorrow."` in the **AI Assistant** tab—or try **Customer Storefront Chat** from the top navbar.
-   - With `OPENROUTER_API_KEY` configured in `server/.env`, KasuwaAgent calls `searchInventory("indomie")` via OpenRouter (`google/gemini-2.5-flash` by default), generates a persistent quotation (`3 x ₦9,200 = ₦27,600`), and drafts a WhatsApp-ready reply.
+   - With `OPENROUTER_API_KEY` configured in `server/.env`, Ojaivo calls `searchInventory("indomie")` via OpenRouter (`google/gemini-2.5-flash` by default), generates a persistent quotation (`3 x ₦9,200 = ₦27,600`), and drafts a WhatsApp-ready reply.
    - Without an OpenRouter API key, use the **Manual Quotation Builder** directly below (or the **Quick Item Request** basket in **Customer Storefront Chat**) to search `"indomie"` and generate the exact same backend-verified quotation.
 2. **Copy or Send Reply & Review Quotation**: Use **Copy Reply** or **Send via WhatsApp** on the drafted reply, and inspect stock availability in **Quotation Preview**.
 3. **Approve as Credit**: Enter customer name (optional), select **CREDIT (Pay Later)**, and click **Approve & Deduct Stock**.

@@ -56,7 +56,7 @@ export function CustomerStorefrontChat({
     {
       id: 'welcome-1',
       sender: 'agent',
-      text: 'Welcome to KasuwaAgent Storefront (Mandate Market & Oja Oba, Ilorin)! Ask for prices or request items in English, Pidgin, or Yoruba. Your quote will be sent to the store owner for approval.',
+      text: 'Welcome to Ojaivo. Ask for prices or request items in English, Pidgin, or Yoruba. Your quote will be sent to the business owner for approval.',
       timestamp: new Date().toISOString(),
     },
   ]);
@@ -244,7 +244,7 @@ export function CustomerStorefrontChat({
                   ) : (
                     <>
                       <Bot className="h-3 w-3 text-emerald-700" />
-                      <span>KasuwaAgent</span>
+                      <span>Ojaivo</span>
                     </>
                   )}
                   <span>• {formatDateTime(turn.timestamp)}</span>

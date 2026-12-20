@@ -93,7 +93,7 @@ export function QuotationPreviewCard({
         <ShieldCheck className="mx-auto h-8 w-8 text-slate-300" />
         <h3 className="mt-2 text-sm font-bold text-slate-800">No Active Quotation Yet</h3>
         <p className="mt-1 text-xs text-slate-500">
-          Process a customer message with KasuwaAgent or build a Manual Quotation to preview verified
+          Process a customer message with Ojaivo or build a Manual Quotation to preview verified
           prices and approve an order.
         </p>
       </div>
